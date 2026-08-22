@@ -1,0 +1,48 @@
+# describes the Rust project and lists the libraries the firmware depends on.
+
+[package]
+# describes your Rust project itself.
+name = "xiao-nrf54-rust"
+version = "0.1.0" # This is the version number of your project.
+edition = "2024" #edition selects which version of the Rust language rules the project uses
+
+[dependencies]
+# Everything below this section is an external Rust library, called a crate, that your firmware uses.
+
+# embassy-executor is the part of Embassy that runs asynchronous tasks as threads. 
+embassy-executor = { version = "0.10", features = [
+    "platform-cortex-m",
+    "executor-thread",
+] }
+    
+
+ # embassy-time provides Embassy's timing functions. This is commonly used instead of manually creating busy-wait delay loops.
+embassy-time = { version = "0.5", features = [
+    "defmt", # defmt This enables integration between embassy-time and the defmt logging system.
+    "defmt-timestamp-uptime", #This makes defmt log messages include a timestamp based on how long the microcontroller has been running.
+] }
+   
+    
+# embassy-nrf is Embassy's hardware abstraction layer for Nordic Semiconductor microcontrollers.
+# It provides Rust drivers for Nordic hardware such as GPIO, timers, UART...
+embassy-nrf = { version = "0.11", features = [
+    "nrf54lm20-app-s", #selects the exact Nordic chip/core configuration that the project is being compiled for.
+    "time", # enables Embassy time support inside Nordic hardware to provide the timing source needed by embassy-time
+    "time-driver-grtc", # tells Embassy which Nordic hardware peripheral should provide the system time.
+                        # GRTC stands for: Global Real-Time Counter
+                        # The nRF54 family contains a GRTC peripheral that can keep track of time efficiently.
+                        # Timer::after_millis(500).await;
+    "gpiote", # enables Nordic's GPIOTE peripheral support. GPIO Tasks and Events
+                        # a Nordic hardware peripheral that allows GPIO pins to interact with hardware events and interrupts.
+] }
+
+cortex-m = { version = "0.7", features = ["critical-section-single-core"] }
+    # A critical section is a short section of code that must not be interrupted while accessing shared data. 
+    # It can disable interrupts while critical code is executed on a single core 
+cortex-m-rt = "0.7" #provides the startup/runtime support needed before your Rust main function can run.
+
+defmt = "1" # is an embedded logging framework. t allows you to write defmt::info!("Program started"); Similar to printf but for logging
+defmt-rtt = "1" # provides the communication method that sends the defmt messages from the microcontroller to the debugger. Real-Time Transfer to the terminal without needing a dedicated UARTT
+
+panic-probe = { version = "1", features = ["print-defmt"] }  # A panic occurs when the program encounters a serious runtime problem that it cannot continue from normally.
+    # Sends paninc infomation to the terminal  panic!("Something went wrong");  or assert!(value < 10);

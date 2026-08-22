@@ -1,0 +1,27 @@
+[env]
+DEFMT_LOG = "info"
+# This section defines environment variables that Cargo makes available while building and running the project.
+# defmt is an embedded logging system commonly used in Rust microcontroller projects.
+# This line sets the default logging level to: info
+# which includes logs for error, warn, info
+
+[build]
+target = "thumbv8m.main-none-eabihf"
+# This tells Cargo which platform it should build the project for by default.
+# Without it cargo build would assume for Windows
+
+[target.thumbv8m.main-none-eabihf]
+
+runner = "probe-rs run --chip nRF54LM20A --allow-erase-all" # allow `cargo run` to program device instead of 
+# probe-rs run --chip nRF54LM20A --allow-erase-all .\target\thumbv8m.main-none-eabihf\debug\xiao-nrf54-rust
+rustflags = [
+# passes additional options to the Rust compiler.
+    # The -C means: Compiler option
+    # Each line gives the compiler or linker some additional information.
+    "-Ctarget-cpu=cortex-m33",
+    # The Rust target describes the general ARM architecture:
+    "-Clink-arg=-Tlink.x",
+    # Pass this argument to the linker - Use link.x as a linker script
+    "-Clink-arg=-Tdefmt.x",
+    # defmt.x adds linker information needed by the defmt logging system.
+]
